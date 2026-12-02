@@ -40,6 +40,14 @@ function extractDriveId(val) {
   return match ? match[1] : val;
 }
 
+function parseDateBR(dateStr) {
+  if (!dateStr) return 0;
+  const parts = String(dateStr).trim().split("/");
+  if (parts.length !== 3) return 0;
+  const [day, month, year] = [invalid URL](Number);
+  return new Date(year, month - 1, day).getTime() || 0;
+}
+
 /**
  * Retorna o link de imagem do CDN oficial do Google (evita erro 403 Forbidden)
  */
@@ -78,7 +86,11 @@ async function fetchTracks() {
     if (!response.ok) throw new Error(`Erro na API (${response.status})`);
 
     const data = await response.json();
-    catalogTracks = Array.isArray(data) ? data : [];
+    catalogTracks = (Array.isArray(data) ? data : []).sort((a, b) => {
+      const diffData = parseDateBR([invalid URL]) - parseDateBR(a.data);
+      if (diffData !== 0) return diffData;
+      return (parseInt(b.ordem, 10) || 0) - (parseInt(a.ordem, 10) || 0);
+    });
     currentFilteredTracks = [...catalogTracks];
     renderTracks(currentFilteredTracks);
     showContent();
