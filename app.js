@@ -44,7 +44,10 @@ function parseDateBR(dateStr) {
   if (!dateStr) return 0;
   const parts = String(dateStr).trim().split("/");
   if (parts.length !== 3) return 0;
-  const [day, month, year] = [invalid URL](Number);
+  const day = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10);
+  const year = parseInt(parts[2], 10);
+  if (!day || !month || !year) return 0;
   return new Date(year, month - 1, day).getTime() || 0;
 }
 
@@ -87,9 +90,9 @@ async function fetchTracks() {
 
     const data = await response.json();
     catalogTracks = (Array.isArray(data) ? data : []).sort((a, b) => {
-      const diffData = parseDateBR([invalid URL]) - parseDateBR(a.data);
+      const diffData = parseDateBR(b["data"]) - parseDateBR(a["data"]);
       if (diffData !== 0) return diffData;
-      return (parseInt(b.ordem, 10) || 0) - (parseInt(a.ordem, 10) || 0);
+      return (parseInt(b["ordem"], 10) || 0) - (parseInt(a["ordem"], 10) || 0);
     });
     currentFilteredTracks = [...catalogTracks];
     renderTracks(currentFilteredTracks);
