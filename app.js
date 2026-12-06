@@ -5,7 +5,7 @@
 const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbye7jKb6wMGN1g66CeCmMNfd7yaOtvdqpuMYhy1TQBxQ7-0LpUtCUC03ZWUHTej36RP/exec";
 const CACHE_KEY = "vdv_resende_audios_cache_v1";
 // Opcional (Recomendado): cole aqui sua Google Drive API Key restrita ao domínio github.io para streaming instantâneo no player nativo
-const GOOGLE_DRIVE_API_KEY = "";
+const GOOGLE_DRIVE_API_KEY = "AIzaSyBJWR7bH_RB1s5hZPVcD2MejLs32OW6l7o";
 
 const MONTH_NAMES = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
