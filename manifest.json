@@ -1,0 +1,19 @@
+{
+  "name": "Áudios dos Cultos — Verbo da Vida Resende",
+  "short_name": "Verbo Áudios",
+  "description": "A Palavra da Fé ao seu alcance — ministrações dos cultos da Igreja Verbo da Vida em Resende.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070c16",
+  "theme_color": "#070c16",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

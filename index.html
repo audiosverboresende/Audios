@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Áudios dos Cultos — Verbo da Vida Resende</title>
-  <meta name="description" content="Ouça as gravações e ministrações dos cultos da Igreja Verbo da Vida em Resende." />
+  <meta name="description" content="A Palavra da Fé ao seu alcance — ouça as ministrações dos cultos da Igreja Verbo da Vida em Resende." />
+  <meta name="theme-color" content="#070c16" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="favicon.png" />
   <link rel="apple-touch-icon" href="favicon.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -16,19 +18,33 @@
   <div class="bg-glow" aria-hidden="true"></div>
 
   <div class="app-container">
-    <!-- Cabeçalho Institucional com Logo do Verbo -->
+    <!-- Cabeçalho Institucional fiel ao Ministério Verbo da Vida -->
     <header class="site-header">
       <div class="brand-wrap">
         <img src="logo-verbo.png" alt="Igreja Verbo da Vida" class="site-logo" />
         <span class="brand-city">Resende • RJ</span>
       </div>
       <h1 class="site-title">Áudios dos Cultos</h1>
-      <p class="site-subtitle">Ministrações e palavras dos nossos cultos de celebração e oração.</p>
-      <div class="sync-notice">
-        <span class="status-indicator"></span>
-        Atualizado após cada culto
+      <p class="site-subtitle">A Palavra da Fé ao seu alcance — ministrações para sua edificação diária.</p>
+      <div class="header-pills-row">
+        <div class="sync-notice">
+          <span class="status-indicator"></span>
+          Atualizado após cada culto
+        </div>
+        <button id="pwa-install-btn" class="pwa-install-btn" type="button" style="display: none;">
+          <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          Instalar app
+        </button>
       </div>
     </header>
+
+    <!-- Seção "Continuar ouvindo" (aparece automaticamente se houver culto pausado no meio) -->
+    <section id="resume-section" class="resume-section" style="display: none;" aria-label="Continuar ouvindo">
+      <div class="section-heading-row">
+        <span class="section-kicker">Continuar ouvindo</span>
+      </div>
+      <div id="resume-container"></div>
+    </section>
 
     <!-- Destaque: Última Ministração -->
     <section id="featured-section" class="featured-section" style="display: none;" aria-label="Última ministração">
@@ -38,7 +54,7 @@
       <div id="featured-container"></div>
     </section>
 
-    <!-- Busca e Filtros (Mês, Culto, Ministro) -->
+    <!-- Busca, Chips Rápidos e Filtros Detalhados -->
     <section class="toolbar-section" aria-label="Busca e filtros">
       <div class="search-box">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -49,6 +65,16 @@
         <button id="clear-search" class="clear-btn" type="button" aria-label="Limpar busca" style="display: none;">&times;</button>
       </div>
 
+      <!-- Chips de acesso rápido (1 toque) -->
+      <div id="quick-chips" class="quick-chips" role="tablist" aria-label="Filtros rápidos">
+        <button type="button" class="chip-btn is-selected" data-chip="all">Todos</button>
+        <button type="button" class="chip-btn" data-chip="unplayed">Não ouvidos</button>
+        <button type="button" class="chip-btn" data-chip="saved">Salvos <span id="saved-count-badge" class="chip-count" style="display: none;">0</span></button>
+        <button type="button" class="chip-btn" data-chip="familia">Culto da Família</button>
+        <button type="button" class="chip-btn" data-chip="tercas">Cultos de Terça</button>
+      </div>
+
+      <!-- Filtros detalhados por Mês, Culto e Ministro -->
       <div class="filters-grid">
         <div class="filter-field">
           <label for="filter-month" class="filter-label">Mês</label>
@@ -78,12 +104,14 @@
       </div>
     </section>
 
-    <!-- Estados de Carregamento e Erro -->
-    <div id="loading-state" class="state-card loading-card">
-      <div class="spinner"></div>
-      <p>Buscando gravações disponíveis...</p>
+    <!-- Skeleton Loading (primeira visita sem cache) -->
+    <div id="loading-state" class="skeleton-list" aria-label="Carregando gravações">
+      <div class="skeleton-card"><div class="sk-avatar"></div><div class="sk-lines"><div class="sk-line w-60"></div><div class="sk-line w-40"></div><div class="sk-line w-85"></div></div></div>
+      <div class="skeleton-card"><div class="sk-avatar"></div><div class="sk-lines"><div class="sk-line w-55"></div><div class="sk-line w-35"></div><div class="sk-line w-80"></div></div></div>
+      <div class="skeleton-card"><div class="sk-avatar"></div><div class="sk-lines"><div class="sk-line w-65"></div><div class="sk-line w-45"></div><div class="sk-line w-75"></div></div></div>
     </div>
 
+    <!-- Estado de Erro -->
     <div id="error-state" class="state-card error-card" style="display: none;">
       <p id="error-message">Não foi possível carregar as gravações no momento.</p>
       <button id="retry-btn" class="secondary-btn" type="button">Tentar novamente</button>
@@ -92,28 +120,30 @@
     <!-- Lista de Gravações -->
     <section id="catalog-section" style="display: none;">
       <div class="section-heading-row" id="catalog-heading-row">
-        <span class="section-kicker" id="catalog-heading-label">Todas as ministrações</span>
+        <span class="section-kicker" id="catalog-heading-label">Ministrações anteriores</span>
       </div>
       <main id="tracks-container" class="tracks-grid"></main>
     </section>
 
     <footer class="site-footer">
-      <p>© Comunicação • Igreja Verbo da Vida Resende</p>
+      <p class="footer-mission">“Levar a Palavra da Fé para libertar o Meu povo.”</p>
+      <p class="footer-copy">
+        Igreja Verbo da Vida Resende •
+        <a href="https://verbodavida.org.br/" target="_blank" rel="noopener noreferrer">verbodavida.org.br</a>
+      </p>
     </footer>
   </div>
 
-  <!-- Elemento de áudio nativo (controlado pelo player estilo YouTube Music) -->
+  <!-- Elemento de áudio nativo -->
   <audio id="main-audio" preload="auto" playsinline></audio>
 
   <!-- Mini-Player Fixo Inferior (Estilo YouTube Music) -->
   <aside id="ytm-mini-player" class="ytm-mini-player" style="display: none;" aria-label="Player de áudio">
-    <!-- Barra de progresso fina no topo do mini-player -->
     <div id="mini-progress-track" class="mini-progress-track" role="slider" aria-label="Progresso da reprodução" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div id="mini-progress-fill" class="mini-progress-fill"></div>
     </div>
 
     <div class="ytm-mini-inner">
-      <!-- Esquerda: Controles de reprodução + tempo -->
       <div class="ytm-mini-controls">
         <button id="mini-prev-btn" class="ytm-icon-btn" type="button" aria-label="Gravação anterior" title="Anterior">
           <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
@@ -128,7 +158,6 @@
         <span id="mini-time" class="ytm-mini-time">0:00 / 0:00</span>
       </div>
 
-      <!-- Centro: Capa + Título + Ministro (clique expande o player) -->
       <div id="mini-track-trigger" class="ytm-mini-track" role="button" tabindex="0" aria-label="Expandir player">
         <div class="ytm-mini-art" id="mini-art-wrap">
           <img id="mini-avatar" src="" alt="" />
@@ -139,7 +168,6 @@
         </div>
       </div>
 
-      <!-- Direita: Volume, WhatsApp, Expandir, Fechar -->
       <div class="ytm-mini-actions">
         <div class="ytm-volume-wrap" id="mini-volume-wrap">
           <button id="mini-mute-btn" class="ytm-icon-btn" type="button" aria-label="Silenciar" title="Volume">
@@ -148,6 +176,10 @@
           </button>
           <input id="mini-volume-slider" type="range" min="0" max="1" step="0.02" value="1" class="ytm-volume-slider" aria-label="Volume" />
         </div>
+
+        <button id="mini-fav-btn" class="ytm-icon-btn" type="button" aria-label="Salvar nos favoritos" title="Salvar">
+          <svg viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>
+        </button>
 
         <button id="mini-share-btn" class="ytm-icon-btn" type="button" aria-label="Compartilhar no WhatsApp" title="Compartilhar no WhatsApp">
           <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
@@ -163,81 +195,129 @@
       </div>
     </div>
 
-    <!-- Fallback do iframe do Drive no mini-player (só aparece se ativado ou se áudio direto falhar) -->
     <div id="mini-drive-fallback" class="mini-drive-fallback" style="display: none;"></div>
   </aside>
 
-  <!-- Player Expandido em Tela Cheia (Estilo YouTube Music "Tocando agora") -->
+  <!-- Player Expandido em Tela Cheia (Estilo YouTube Music com Abas: Reprodução | A seguir | Anotações) -->
   <div id="ytm-full-player" class="ytm-full-player" aria-hidden="true">
-    <div class="ytm-full-backdrop" aria-hidden="true"></div>
+    <div id="ytm-full-backdrop" class="ytm-full-backdrop" aria-hidden="true"></div>
     <div class="ytm-full-sheet">
       <div class="ytm-full-topbar">
         <button id="full-collapse-btn" class="ytm-icon-btn ytm-icon-lg" type="button" aria-label="Minimizar player" title="Minimizar">
           <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
         </button>
         <div class="ytm-full-topbar-label">Tocando agora</div>
-        <button id="full-share-btn" class="ytm-icon-btn ytm-icon-lg" type="button" aria-label="Compartilhar no WhatsApp" title="Compartilhar no WhatsApp">
-          <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
-        </button>
+        <div class="ytm-topbar-right">
+          <button id="full-fav-btn" class="ytm-icon-btn ytm-icon-lg" type="button" aria-label="Salvar nos favoritos" title="Salvar">
+            <svg viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>
+          </button>
+          <button id="full-share-btn" class="ytm-icon-btn ytm-icon-lg" type="button" aria-label="Compartilhar no WhatsApp" title="Compartilhar culto">
+            <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="ytm-full-content">
-        <div class="ytm-full-artwork" id="full-art-wrap">
-          <img id="full-avatar" src="" alt="" />
-        </div>
+      <div class="ytm-full-body">
+        <!-- Painel 1: Reprodução (no PC fica fixo à esquerda; no celular alterna nas abas) -->
+        <div id="tab-panel-now" class="ytm-tab-panel ytm-now-col is-active">
+        <div class="ytm-full-content">
+          <div class="ytm-full-artwork" id="full-art-wrap">
+            <img id="full-avatar" src="" alt="" />
+          </div>
 
-        <div class="ytm-full-meta">
-          <h2 id="full-title" class="ytm-full-title">Título da Mensagem</h2>
-          <div id="full-minister" class="ytm-full-minister">Ministro</div>
-          <div id="full-date" class="ytm-full-date">Data</div>
-          <p id="full-description" class="ytm-full-description"></p>
-        </div>
+          <div class="ytm-full-meta">
+            <h2 id="full-title" class="ytm-full-title">Título da Mensagem</h2>
+            <div id="full-minister" class="ytm-full-minister">Ministro</div>
+            <div id="full-date" class="ytm-full-date">Data</div>
+            <p id="full-description" class="ytm-full-description"></p>
+          </div>
 
-        <!-- Controles Nativos Estilo YouTube Music -->
-        <div id="full-native-controls" class="ytm-full-controls-block">
-          <div class="ytm-seek-wrap">
-            <input id="full-seek-slider" type="range" min="0" max="100" step="0.1" value="0" class="ytm-seek-slider" aria-label="Linha do tempo" />
-            <div class="ytm-time-row">
-              <span id="full-current-time">0:00</span>
-              <span id="full-duration">0:00</span>
+          <div id="full-native-controls" class="ytm-full-controls-block">
+            <div class="ytm-seek-wrap">
+              <input id="full-seek-slider" type="range" min="0" max="100" step="0.1" value="0" class="ytm-seek-slider" aria-label="Linha do tempo" />
+              <div class="ytm-time-row">
+                <span id="full-current-time">0:00</span>
+                <span id="full-duration">0:00</span>
+              </div>
+            </div>
+
+            <div class="ytm-transport-row">
+              <button id="full-prev-btn" class="ytm-transport-btn" type="button" aria-label="Anterior">
+                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button id="full-play-btn" class="ytm-play-btn-xl" type="button" aria-label="Tocar ou pausar">
+                <svg id="full-play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="full-pause-icon" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <button id="full-next-btn" class="ytm-transport-btn" type="button" aria-label="Próxima">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+
+            <div class="ytm-full-volume-row">
+              <button id="full-mute-btn" class="ytm-icon-btn" type="button" aria-label="Silenciar">
+                <svg id="full-vol-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                <svg id="full-vol-off" viewBox="0 0 24 24" style="display: none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+              </button>
+              <input id="full-volume-slider" type="range" min="0" max="1" step="0.02" value="1" class="ytm-volume-slider ytm-volume-slider-wide" aria-label="Volume" />
             </div>
           </div>
 
-          <div class="ytm-transport-row">
-            <button id="full-prev-btn" class="ytm-transport-btn" type="button" aria-label="Anterior">
-              <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          <div id="full-drive-container" class="full-drive-container" style="display: none;"></div>
+
+          <div class="ytm-full-footer-actions">
+            <button id="share-timestamp-btn" class="ytm-pill-action ytm-pill-wa" type="button">
+              Compartilhar deste minuto (<span id="share-timestamp-label">0:00</span>)
             </button>
-            <button id="full-play-btn" class="ytm-play-btn-xl" type="button" aria-label="Tocar ou pausar">
-              <svg id="full-play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              <svg id="full-pause-icon" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <button id="toggle-drive-frame-btn" class="ytm-pill-action" type="button">
+              Usar player do Google Drive
             </button>
-            <button id="full-next-btn" class="ytm-transport-btn" type="button" aria-label="Próxima">
-              <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-            </button>
+            <a id="player-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="ytm-pill-action ytm-pill-link">
+              Abrir no Drive ↗
+            </a>
           </div>
-
-          <div class="ytm-full-volume-row">
-            <button id="full-mute-btn" class="ytm-icon-btn" type="button" aria-label="Silenciar">
-              <svg id="full-vol-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-              <svg id="full-vol-off" viewBox="0 0 24 24" style="display: none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
-            </button>
-            <input id="full-volume-slider" type="range" min="0" max="1" step="0.02" value="1" class="ytm-volume-slider ytm-volume-slider-wide" aria-label="Volume" />
-          </div>
-        </div>
-
-        <!-- Fallback do iframe do Drive na tela expandida -->
-        <div id="full-drive-container" class="full-drive-container" style="display: none;"></div>
-
-        <!-- Ações inferiores -->
-        <div class="ytm-full-footer-actions">
-          <button id="toggle-drive-frame-btn" class="ytm-pill-action" type="button">
-            Usar player do Google Drive
-          </button>
-          <a id="player-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="ytm-pill-action ytm-pill-link">
-            Abrir no Google Drive ↗
-          </a>
         </div>
       </div>
+
+        <!-- Coluna lateral no PC (Abas A seguir e Anotações); no celular as 3 abas ficam no topo -->
+        <div class="ytm-side-col">
+          <div class="ytm-tabs" role="tablist">
+            <button type="button" class="ytm-tab-btn ytm-tab-now-btn is-active" data-tab="now">Reprodução</button>
+            <button type="button" class="ytm-tab-btn" data-tab="queue">A seguir</button>
+            <button type="button" class="ytm-tab-btn" data-tab="notes">Anotações</button>
+          </div>
+
+          <!-- Painel 2: Fila "A seguir" -->
+          <div id="tab-panel-queue" class="ytm-tab-panel">
+        <div class="queue-header">
+          <span class="queue-title">Próximas ministrações</span>
+          <label class="autoplay-toggle">
+            <input type="checkbox" id="autoplay-next-checkbox" checked />
+            <span>Reprodução contínua</span>
+          </label>
+        </div>
+        <div id="queue-list" class="queue-list"></div>
+      </div>
+
+      <!-- Painel 3: Caderno de Anotações da Palavra -->
+      <div id="tab-panel-notes" class="ytm-tab-panel">
+        <div class="notes-panel">
+          <p class="notes-helper">Suas anotações ficam salvas neste aparelho para você revisitar o que Deus falou com você neste culto.</p>
+          <div class="notes-toolbar">
+            <button id="mark-moment-btn" class="ytm-pill-action ytm-pill-accent" type="button">
+              + Marcar momento (<span id="mark-moment-time">0:00</span>)
+            </button>
+            <button id="export-notes-wa-btn" class="ytm-pill-action ytm-pill-wa" type="button">
+              Enviar no WhatsApp
+            </button>
+          </div>
+          <div id="note-bookmarks" class="note-bookmarks"></div>
+          <textarea id="track-notes-textarea" class="track-notes-textarea" placeholder="Escreva aqui versículos, pontos-chave ou direções que Deus falou com você nesta ministração..."></textarea>
+          <div class="notes-status" id="notes-status">Salvo automaticamente neste aparelho</div>
+        </div>
+      </div>
+        </div><!-- /.ytm-side-col -->
+      </div><!-- /.ytm-full-body -->
     </div>
   </div>
 
