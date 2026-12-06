@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-audios-static-v6";
+const CACHE_NAME = "verbo-audios-static-v7";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,8 @@ const STATIC_ASSETS = [
   "./app.js",
   "./logo-verbo.png",
   "./favicon.png",
+  "./icon-512.png",
+  "./og-cover.png",
   "./manifest.json"
 ];
 
@@ -27,7 +29,6 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = event.request.url;
-  // Nunca intercepta requisições da API do Apps Script, Google Drive ou mídia externa
   if (
     event.request.method !== "GET" ||
     url.includes("script.google.com") ||
@@ -38,7 +39,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first para HTML/JS/CSS (sempre pega atualizações do GitHub, com fallback offline)
   event.respondWith(
     fetch(event.request)
       .then((res) => {

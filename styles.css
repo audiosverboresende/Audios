@@ -1970,3 +1970,53 @@ body.player-expanded {
     min-height: 260px;
   }
 }
+
+
+/* =========================================================
+   V7: INDICADOR DE BUFFERING NO PLAY + SWIPE-DOWN MOBILE
+   ========================================================= */
+
+.ytm-play-btn.is-buffering,
+.ytm-play-btn-xl.is-buffering {
+  position: relative;
+}
+
+.ytm-play-btn.is-buffering::after,
+.ytm-play-btn-xl.is-buffering::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  border-top-color: #38bdf8;
+  border-right-color: #38bdf8;
+  animation: ytmSpin 0.8s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes ytmSpin {
+  to { transform: rotate(360deg); }
+}
+
+.ytm-full-player.is-dragging {
+  transition: none !important;
+}
+
+@media (max-width: 959px) {
+  .ytm-full-topbar::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .ytm-full-topbar {
+    position: relative;
+    padding-top: 0.65rem;
+  }
+}

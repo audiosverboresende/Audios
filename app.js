@@ -146,9 +146,10 @@ function saveJsonStorage(key, value) {
 
 function extractDriveId(val) {
   if (!val) return "";
-  if (/^[a-zA-Z0-9_-]{25,}$/.test(val)) return val;
-  const match = val.match(/id=([a-zA-Z0-9_-]+)/) || val.match(/\/d\/([a-zA-Z0-9_-]+)/);
-  return match ? match[1] : val;
+  const str = String(val).trim();
+  if (/^[a-zA-Z0-9_-]{10,80}$/.test(str)) return str;
+  const match = str.match(/id=([a-zA-Z0-9_-]{10,80})/) || str.match(/\/d\/([a-zA-Z0-9_-]{10,80})/);
+  return match ? match[1] : "";
 }
 
 function getTrackId(track) {
@@ -889,8 +890,16 @@ function playTrack(track, autoExpand, seekToSeconds) {
         album: "Áudios dos Cultos • Verbo da Vida Resende",
         artwork: imgUrl ? [{ src: imgUrl, sizes: "512x512", type: "image/jpeg" }] : []
       });
+      navigator.mediaSession.setActionHandler("play", () => { mainAudio.play().catch(() => {}); });
+      navigator.mediaSession.setActionHandler("pause", () => { mainAudio.pause(); });
       navigator.mediaSession.setActionHandler("previoustrack", () => playAdjacent(-1));
       navigator.mediaSession.setActionHandler("nexttrack", () => playAdjacent(1));
+      navigator.mediaSession.setActionHandler("seekto", (details) => {
+        if (details && typeof details.seekTime === "number" && isFinite(mainAudio.duration)) {
+          mainAudio.currentTime = Math.max(0, Math.min(details.seekTime, mainAudio.duration));
+          updateMediaSessionPosition();
+        }
+      });
     } catch (e) {
       // Ignora se navegador não suportar
     }
@@ -1235,3 +1244,97 @@ document.addEventListener("DOMContentLoaded", () => {
   updateSavedCountBadge();
   fetchTracks();
 });
+
+
+/* ================= V7: MEDIASESSION POSITION, BUFFERING, SWIPE-DOWN E ATALHOS ================= */
+
+function setBufferingState(isBuffering) {
+  miniPlayBtn.classList.toggle("is-buffering", isBuffering);
+  fullPlayBtn.classList.toggle("is-buffering", isBuffering);
+}
+
+function updateMediaSessionPosition() {
+  if (!("mediaSession" in navigator) || typeof navigator.mediaSession.setPositionState !== "function") return;
+  const dur = mainAudio.duration;
+  const pos = mainAudio.currentTime;
+  if (!isFinite(dur) || dur <= 0 || !isFinite(pos) || pos < 0) return;
+  try {
+    navigator.mediaSession.setPositionState({
+      duration: dur,
+      playbackRate: 1,
+      position: Math.min(pos, dur)
+    });
+  } catch (e) {
+    // Ignora caso navegador não suporte
+  }
+}
+
+mainAudio.addEventListener("waiting", () => setBufferingState(true));
+mainAudio.addEventListener("loadstart", () => {
+  if (mainAudio.src && !isDriveIframeMode) setBufferingState(true);
+});
+mainAudio.addEventListener("playing", () => {
+  setBufferingState(false);
+  updateMediaSessionPosition();
+});
+mainAudio.addEventListener("canplay", () => setBufferingState(false));
+mainAudio.addEventListener("pause", () => {
+  setBufferingState(false);
+  updateMediaSessionPosition();
+});
+mainAudio.addEventListener("seeked", updateMediaSessionPosition);
+mainAudio.addEventListener("error", () => setBufferingState(false));
+
+// Gesto arrastar para baixo (swipe-down) para minimizar player no celular
+(function initSwipeDownPlayer() {
+  const sheet = document.querySelector(".ytm-full-sheet");
+  if (!sheet) return;
+  let startY = 0;
+  let deltaY = 0;
+  let tracking = false;
+
+  sheet.addEventListener("touchstart", (e) => {
+    if (window.innerWidth >= 960 || !fullPlayer.classList.contains("is-open")) return;
+    if (e.target.closest("input, textarea, select, button, .queue-list")) return;
+    if (sheet.scrollTop > 4) return;
+    startY = e.touches[0].clientY;
+    deltaY = 0;
+    tracking = true;
+    fullPlayer.classList.add("is-dragging");
+  }, { passive: true });
+
+  sheet.addEventListener("touchmove", (e) => {
+    if (!tracking) return;
+    const currentY = e.touches[0].clientY;
+    deltaY = Math.max(0, currentY - startY);
+    if (deltaY > 8) {
+      fullPlayer.style.transform = `translateY(${deltaY}px)`;
+    }
+  }, { passive: true });
+
+  sheet.addEventListener("touchend", () => {
+    if (!tracking) return;
+    tracking = false;
+    fullPlayer.classList.remove("is-dragging");
+    fullPlayer.style.transform = "";
+    if (deltaY > 90) {
+      closeFullPlayer();
+    }
+    deltaY = 0;
+  }, { passive: true });
+})();
+
+// Atalho de teclado Espaço (Play/Pause) fora de campos de texto
+document.addEventListener("keydown", (e) => {
+  if (e.key !== " ") return;
+  const tag = document.activeElement ? document.activeElement.tagName : "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON") return;
+  if (activeTrackId && !isDriveIframeMode) {
+    e.preventDefault();
+    togglePlayPause();
+  }
+});
+
+// Aviso discreto de conexão offline/online
+window.addEventListener("offline", () => showToast("Sem conexão com a internet"));
+window.addEventListener("online", () => showToast("Conexão restabelecida"));
