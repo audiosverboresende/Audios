@@ -1242,3 +1242,21 @@ body.player-expanded {
     display: none;
   }
 }
+
+/* Modo Google Drive iframe: oculta botão Play branco, tempo 0:00 e volume que não controlam o iframe */
+.ytm-mini-player.is-drive-mode #mini-play-btn,
+.ytm-mini-player.is-drive-mode #mini-time,
+.ytm-mini-player.is-drive-mode #mini-volume-wrap,
+.ytm-mini-player.is-drive-mode #mini-progress-track {
+  display: none !important;
+}
+
+.ytm-mini-player.is-drive-mode .ytm-mini-inner {
+  padding-bottom: 0.5rem;
+}
+
+.ytm-mini-player.is-drive-mode .drive-audio-frame,
+.full-drive-container .drive-audio-frame {
+  height: 92px;
+  border-radius: 10px;
+}

@@ -4,6 +4,8 @@
  */
 const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbye7jKb6wMGN1g66CeCmMNfd7yaOtvdqpuMYhy1TQBxQ7-0LpUtCUC03ZWUHTej36RP/exec";
 const CACHE_KEY = "vdv_resende_audios_cache_v1";
+// Opcional (Recomendado): cole aqui sua Google Drive API Key restrita ao domínio github.io para streaming instantâneo no player nativo
+const GOOGLE_DRIVE_API_KEY = "";
 
 const MONTH_NAMES = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
@@ -596,22 +598,23 @@ function playTrack(track, autoExpand) {
     }
   }
 
-  // Carrega áudio direto do Drive
-  mainAudio.src = `https://drive.google.com/uc?export=download&id=${audioId}`;
-  mainAudio.load();
-
   miniPlayer.style.display = "block";
   if (autoExpand) {
     openFullPlayer();
   }
 
-  const playPromise = mainAudio.play();
-  if (playPromise !== undefined) {
-    playPromise.then(() => {
-      syncPlayPauseIcons(true);
-    }).catch(() => {
-      syncPlayPauseIcons(false);
-    });
+  // Se houver API Key do Google Drive configurada, usa streaming nativo instantâneo (HTTP 206 Range)
+  if (GOOGLE_DRIVE_API_KEY && GOOGLE_DRIVE_API_KEY.trim()) {
+    miniPlayer.classList.remove("is-drive-mode");
+    mainAudio.src = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(audioId)}?alt=media&key=${encodeURIComponent(GOOGLE_DRIVE_API_KEY.trim())}`;
+    mainAudio.load();
+    const playPromise = mainAudio.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => syncPlayPauseIcons(true)).catch(() => syncPlayPauseIcons(false));
+    }
+  } else {
+    // Sem API Key, vai direto ao player do Drive sem perder tempo esperando erro do link bloqueado
+    switchToDriveIframe();
   }
 }
 
@@ -660,15 +663,18 @@ function switchToDriveIframe() {
   isDriveIframeMode = true;
   mainAudio.pause();
   syncPlayPauseIcons(false);
+  miniPlayer.classList.add("is-drive-mode");
   fullNativeControls.style.display = "none";
   miniProgressTrack.style.display = "none";
+  toggleDriveFrameBtn.style.display = GOOGLE_DRIVE_API_KEY ? "inline-flex" : "none";
   toggleDriveFrameBtn.textContent = "Voltar ao player padrão";
   renderDriveIframeInActiveView();
 }
 
 function switchToNativePlayer() {
-  if (!activeTrackId) return;
+  if (!activeTrackId || !GOOGLE_DRIVE_API_KEY) return;
   isDriveIframeMode = false;
+  miniPlayer.classList.remove("is-drive-mode");
   fullDriveContainer.style.display = "none";
   fullDriveContainer.innerHTML = "";
   miniDriveFallback.style.display = "none";
