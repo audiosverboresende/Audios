@@ -10,6 +10,7 @@ const CACHE_KEY = "vdv_resende_audios_cache_v1";
 const PROGRESS_KEY = "vdv_resende_progress_v1";
 const FAVORITES_KEY = "vdv_resende_favorites_v1";
 const NOTES_KEY = "vdv_resende_notes_v1";
+const DURATIONS_KEY = "vdv_resende_durations_v1";
 
 const MONTH_NAMES = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
@@ -31,6 +32,7 @@ let toastTimer = null;
 let progressMap = loadJsonStorage(PROGRESS_KEY, {});
 let favoritesSet = new Set(loadJsonStorage(FAVORITES_KEY, []));
 let notesMap = loadJsonStorage(NOTES_KEY, {});
+let durationsMap = loadJsonStorage(DURATIONS_KEY, {});
 
 // Elementos principais
 const pwaInstallBtn = document.getElementById("pwa-install-btn");
@@ -40,6 +42,8 @@ const featuredSection = document.getElementById("featured-section");
 const featuredContainer = document.getElementById("featured-container");
 const catalogSection = document.getElementById("catalog-section");
 const catalogHeadingLabel = document.getElementById("catalog-heading-label");
+const ministerProfileBanner = document.getElementById("minister-profile-banner");
+const personalSummaryBanner = document.getElementById("personal-summary-banner");
 const tracksContainer = document.getElementById("tracks-container");
 const loadingState = document.getElementById("loading-state");
 const errorState = document.getElementById("error-state");
@@ -220,6 +224,116 @@ function formatTime(seconds) {
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
   return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+function formatDurationMinutes(seconds) {
+  if (!isFinite(seconds) || seconds < 60) return "";
+  return `${Math.round(seconds / 60)} min`;
+}
+
+function getTrackDurationLabel(track) {
+  const rawField = track["duracao"] || track["duração"];
+  if (rawField && String(rawField).trim()) return String(rawField).trim();
+  const id = getTrackId(track);
+  const cachedSecs = durationsMap[id] || (progressMap[id] && progressMap[id].duration);
+  return cachedSecs ? formatDurationMinutes(cachedSecs) : "";
+}
+
+function saveTrackDuration(audioId, durationSeconds) {
+  if (!audioId || !isFinite(durationSeconds) || durationSeconds < 30) return;
+  const rounded = Math.floor(durationSeconds);
+  if (durationsMap[audioId] === rounded) return;
+  durationsMap[audioId] = rounded;
+  saveJsonStorage(DURATIONS_KEY, durationsMap);
+}
+
+function openMinisterProfile(ministerName) {
+  if (!ministerName) return;
+  const cleanName = String(ministerName).trim();
+  activeQuickChip = "all";
+  quickChipsWrap.querySelectorAll(".chip-btn").forEach((b) => b.classList.toggle("is-selected", b.dataset.chip === "all"));
+  searchInput.value = "";
+  filterMonth.value = "";
+  filterService.value = "";
+  filterMinister.value = cleanName;
+  applyFilters();
+  if (ministerProfileBanner) {
+    ministerProfileBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function renderMinisterProfileBanner() {
+  const selectedMinister = filterMinister.value;
+  if (!selectedMinister) {
+    ministerProfileBanner.style.display = "none";
+    ministerProfileBanner.innerHTML = "";
+    return;
+  }
+
+  const ministerTracks = catalogTracks.filter((t) => (t["ministro"] || "").trim() === selectedMinister);
+  if (ministerTracks.length === 0) {
+    ministerProfileBanner.style.display = "none";
+    return;
+  }
+
+  const trackWithImg = ministerTracks.find((t) => getImageUrl(t)) || ministerTracks[0];
+  const imgUrl = getImageUrl(trackWithImg);
+  const latestDate = ministerTracks[0]["data"] || "";
+  const countLabel = `${ministerTracks.length} ${ministerTracks.length === 1 ? "ministração disponível" : "ministrações disponíveis"}`;
+  const statsText = latestDate ? `${countLabel} • última em ${latestDate}` : countLabel;
+
+  ministerProfileBanner.innerHTML = `
+    <div class="minister-profile-avatar">${renderArtworkHtml(imgUrl, selectedMinister)}</div>
+    <div class="minister-profile-info">
+      <div class="minister-profile-kicker">Perfil do ministro</div>
+      <div class="minister-profile-name">${escapeHtml(selectedMinister)}</div>
+      <div class="minister-profile-stats">${escapeHtml(statsText)}</div>
+    </div>
+    <button type="button" class="minister-profile-close" id="close-minister-profile-btn">Ver todos</button>
+  `;
+
+  document.getElementById("close-minister-profile-btn").addEventListener("click", () => {
+    filterMinister.value = "";
+    applyFilters();
+  });
+
+  ministerProfileBanner.style.display = "flex";
+}
+
+function renderPersonalSummaryBanner() {
+  if (activeQuickChip !== "saved") {
+    personalSummaryBanner.style.display = "none";
+    return;
+  }
+
+  const thirtyDaysAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
+  let heardCount = 0;
+  let totalSeconds = 0;
+
+  Object.keys(progressMap).forEach((id) => {
+    const p = progressMap[id];
+    if (!p || !p.updatedAt || p.updatedAt < thirtyDaysAgo) return;
+    const listenedSecs = p.completed ? (p.duration || 0) : (p.time || 0);
+    if (p.completed || listenedSecs >= 60) {
+      heardCount += 1;
+      totalSeconds += listenedSecs;
+    }
+  });
+
+  if (heardCount < 2) {
+    personalSummaryBanner.style.display = "none";
+    return;
+  }
+
+  const totalMins = Math.max(1, Math.round(totalSeconds / 60));
+  const hours = Math.floor(totalMins / 60);
+  const remMins = totalMins % 60;
+  const timeLabel = hours > 0
+    ? (remMins > 0 ? `${hours}h ${remMins}min` : `${hours}h`)
+    : `${totalMins} min`;
+
+  personalSummaryBanner.innerHTML = `Você ouviu <strong>${heardCount} ministrações</strong> nos últimos 30 dias (<strong>${timeLabel}</strong> na Palavra).`;
+  personalSummaryBanner.style.display = "block";
 }
 
 function escapeHtml(str) {
@@ -572,6 +686,8 @@ function renderResumeSection() {
 
 function renderCatalog() {
   renderResumeSection();
+  renderMinisterProfileBanner();
+  renderPersonalSummaryBanner();
   const filtering = hasActiveFilters();
 
   if (!filtering && catalogTracks.length > 0) {
@@ -610,11 +726,11 @@ function renderFeatured(track) {
       <div class="featured-body">
         <div class="featured-meta-top">
           <span class="featured-badge">Mais recente</span>
-          <span class="featured-date">${escapeHtml(track["data"] || "")}</span>
+          <span class="featured-date">${escapeHtml([track["data"], getTrackDurationLabel(track)].filter(Boolean).join(" • "))}</span>
           ${p && p.completed ? `<span class="badge-played">Ouvido ✓</span>` : ""}
         </div>
         <h2 class="featured-title">${escapeHtml(track["titulo"] || "")} ${getEqHtml(audioId)}</h2>
-        ${track["ministro"] ? `<div class="featured-minister">${escapeHtml(track["ministro"])}</div>` : ""}
+        ${track["ministro"] ? `<div class="featured-minister"><span class="minister-link" id="featured-minister-link" role="button" tabindex="0" title="Ver todas as ministrações deste ministro">${escapeHtml(track["ministro"])}</span></div>` : ""}
         ${track["descricao"] ? `<p class="featured-desc">${escapeHtml(track["descricao"])}</p>` : ""}
         <div class="featured-actions">
           <button type="button" class="btn-primary-play" id="featured-play-btn">
@@ -645,6 +761,13 @@ function renderFeatured(track) {
     e.stopPropagation();
     toggleFavorite(audioId);
   });
+  const featMinLink = document.getElementById("featured-minister-link");
+  if (featMinLink) {
+    featMinLink.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openMinisterProfile(track["ministro"]);
+    });
+  }
 }
 
 function renderTrackList(tracks, totalCount) {
@@ -661,13 +784,25 @@ function renderTrackList(tracks, totalCount) {
 
   resultsMeta.textContent = `${totalCount} ${totalCount === 1 ? "gravação disponível" : "gravações disponíveis"}`;
 
+  let lastMonthKey = "";
+
   tracks.forEach((track) => {
+    const monthKey = getMonthKey(track["data"]);
+    if (monthKey && monthKey !== lastMonthKey) {
+      lastMonthKey = monthKey;
+      const divider = document.createElement("div");
+      divider.className = "month-group-divider";
+      divider.innerHTML = `<span class="month-group-label">${escapeHtml(formatMonthLabel(monthKey))}</span><span class="month-group-line"></span>`;
+      tracksContainer.appendChild(divider);
+    }
+
     const audioId = getTrackId(track);
     const imgUrl = getImageUrl(track);
     const isFav = favoritesSet.has(audioId);
     const p = getTrackProgress(audioId);
     const hasNotes = Boolean(notesMap[audioId] && notesMap[audioId].trim());
     const showNew = isRecentTrack(track["data"]) && !(p && p.completed);
+    const durLabel = getTrackDurationLabel(track);
 
     const card = document.createElement("article");
     card.className = `track-card ${activeTrackId === audioId ? "is-active" : ""}`;
@@ -686,10 +821,10 @@ function renderTrackList(tracks, totalCount) {
           <h3 class="track-title" title="${escapeHtml(track["titulo"])}">${escapeHtml(track["titulo"])}</h3>
           ${getEqHtml(audioId)}
         </div>
-        ${track["ministro"] ? `<div class="track-minister">${escapeHtml(track["ministro"])}</div>` : ""}
+        ${track["ministro"] ? `<div class="track-minister"><span class="minister-link" role="button" tabindex="0" title="Ver todas as ministrações deste ministro">${escapeHtml(track["ministro"])}</span></div>` : ""}
         ${track["descricao"] ? `<p class="track-description">${escapeHtml(track["descricao"])}</p>` : ""}
         <div class="track-meta-row">
-          <span class="track-date-tag">${escapeHtml(track["data"] || "")}</span>
+          <span class="track-date-tag">${escapeHtml([track["data"], durLabel].filter(Boolean).join(" • "))}</span>
           ${showNew ? `<span class="badge-new">Novo</span>` : ""}
           ${p && p.completed ? `<span class="badge-played">Ouvido ✓</span>` : ""}
           ${hasNotes ? `<span class="badge-notes">Com anotações</span>` : ""}
@@ -708,6 +843,14 @@ function renderTrackList(tracks, totalCount) {
       </div>
       ${progressBar}
     `;
+
+    const minLink = card.querySelector(".minister-link");
+    if (minLink) {
+      minLink.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openMinisterProfile(track["ministro"]);
+      });
+    }
 
     card.querySelector(".fav-icon-btn").addEventListener("click", (e) => {
       e.stopPropagation();
@@ -1015,6 +1158,9 @@ mainAudio.addEventListener("ended", () => {
 mainAudio.addEventListener("loadedmetadata", () => {
   const dur = mainAudio.duration || 0;
   fullDuration.textContent = formatTime(dur);
+  if (activeTrackId && dur > 0) {
+    saveTrackDuration(activeTrackId, dur);
+  }
   if (pendingSeekSeconds !== null && dur > 0) {
     mainAudio.currentTime = Math.min(pendingSeekSeconds, Math.max(0, dur - 2));
     pendingSeekSeconds = null;

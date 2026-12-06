@@ -2020,3 +2020,164 @@ body.player-expanded {
     padding-top: 0.65rem;
   }
 }
+
+
+/* =========================================================
+   V8: AGRUPAMENTO POR MÊS, PERFIL DO MINISTRO, DURAÇÃO E RESUMO PESSOAL
+   ========================================================= */
+
+/* Divisória editorial de mês na linha do tempo */
+.month-group-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1.15rem;
+  margin-bottom: 0.15rem;
+}
+
+.month-group-divider:first-child {
+  margin-top: 0.15rem;
+}
+
+.month-group-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.month-group-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, rgba(148, 163, 184, 0.24), rgba(148, 163, 184, 0.03));
+}
+
+/* Nome do ministro clicável sem adicionar botões */
+.minister-link {
+  cursor: pointer;
+  display: inline-block;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.minister-link:hover {
+  color: #fbbf24;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Banner limpo do Perfil do Ministro */
+.minister-profile-banner {
+  background: linear-gradient(135deg, rgba(22, 34, 56, 0.94) 0%, rgba(15, 23, 40, 0.98) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.minister-profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0b1120;
+  border: 1px solid var(--surface-border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.minister-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.minister-profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.minister-profile-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+
+.minister-profile-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0.1rem 0 0.2rem;
+}
+
+.minister-profile-stats {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.minister-profile-close {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-full);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.minister-profile-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+/* Resumo pessoal discreto na aba Salvos */
+.personal-summary-banner {
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1.05rem;
+  margin-bottom: 1.1rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.personal-summary-banner strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.track-duration-dot {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 680px) {
+  .minister-profile-banner {
+    flex-wrap: wrap;
+    padding: 1rem;
+    gap: 0.85rem;
+  }
+
+  .minister-profile-avatar {
+    width: 60px;
+    height: 60px;
+  }
+
+  .minister-profile-close {
+    width: 100%;
+    text-align: center;
+  }
+}
