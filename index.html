@@ -79,7 +79,7 @@
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" id="search-input" placeholder="Buscar por tema, ministro ou data..." autocomplete="off" />
+        <input type="text" id="search-input" placeholder="Buscar por tema, ministro ou o que você precisa..." autocomplete="off" />
         <button id="clear-search" class="clear-btn" type="button" aria-label="Limpar busca" style="display: none;">&times;</button>
       </div>
 
@@ -219,6 +219,13 @@
       </div>
     </div>
 
+    <div id="mini-preview-bar" class="preview-banner mini-preview-banner" style="display: none;">
+      <span id="mini-preview-text" class="preview-banner-text">Trecho em destaque</span>
+      <div class="preview-banner-actions">
+        <button id="mini-preview-full-btn" class="preview-cta-btn" type="button">Ouvir do início</button>
+        <button id="mini-preview-continue-btn" class="preview-ghost-btn" type="button" style="display: none;">Continuar daqui</button>
+      </div>
+    </div>
     <div id="mini-drive-fallback" class="mini-drive-fallback" style="display: none;"></div>
   </aside>
 
@@ -256,6 +263,14 @@
             <p id="full-description" class="ytm-full-description"></p>
           </div>
 
+          <div id="full-preview-bar" class="preview-banner full-preview-banner" style="display: none;">
+            <span id="full-preview-text" class="preview-banner-text">Trecho em destaque</span>
+            <div class="preview-banner-actions">
+              <button id="full-preview-full-btn" class="preview-cta-btn" type="button">Ouvir culto completo</button>
+              <button id="full-preview-continue-btn" class="preview-ghost-btn" type="button" style="display: none;">Continuar daqui</button>
+            </div>
+          </div>
+
           <div id="full-native-controls" class="ytm-full-controls-block">
             <div class="ytm-seek-wrap">
               <input id="full-seek-slider" type="range" min="0" max="100" step="0.1" value="0" class="ytm-seek-slider" aria-label="Linha do tempo" />
@@ -290,6 +305,9 @@
           <div id="full-drive-container" class="full-drive-container" style="display: none;"></div>
 
           <div class="ytm-full-footer-actions">
+            <button id="full-climax-btn" class="ytm-pill-action ytm-pill-accent" type="button" style="display: none;">
+              Ouvir trecho (25s)
+            </button>
             <button id="share-timestamp-btn" class="ytm-pill-action ytm-pill-wa" type="button">
               Compartilhar deste minuto (<span id="share-timestamp-label">0:00</span>)
             </button>
@@ -342,6 +360,39 @@
       </div>
         </div><!-- /.ytm-side-col -->
       </div><!-- /.ytm-full-body -->
+    </div>
+  </div>
+
+  <!-- Overlay de Busca Humana com Temas Reais -->
+  <div id="search-overlay" class="search-overlay" aria-hidden="true">
+    <div id="search-overlay-backdrop" class="search-overlay-backdrop"></div>
+    <div class="search-overlay-panel" role="dialog" aria-modal="true" aria-label="Buscar ministrações por tema">
+      <div class="search-overlay-top">
+        <div class="search-box search-overlay-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="overlay-search-input" placeholder="O que você precisa ouvir hoje?" autocomplete="off" />
+          <button id="overlay-clear-btn" class="clear-btn" type="button" aria-label="Limpar busca" style="display: none;">&times;</button>
+        </div>
+        <button id="search-overlay-close" class="search-overlay-close" type="button">Fechar</button>
+      </div>
+
+      <div id="search-themes-section" class="search-themes-section">
+        <div class="search-themes-header">
+          <span class="search-themes-kicker">Temas nas ministrações</span>
+          <span class="search-themes-hint">Toque para filtrar</span>
+        </div>
+        <div id="search-themes-cloud" class="search-themes-cloud"></div>
+      </div>
+
+      <div class="search-overlay-footer">
+        <button id="surprise-word-btn" class="surprise-word-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg>
+          Me surpreenda com uma palavra
+        </button>
+      </div>
     </div>
   </div>
 
