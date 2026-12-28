@@ -498,7 +498,8 @@ body.player-expanded {
   pointer-events: none;
 }
 
-#search-input {
+#search-input,
+#overlay-search-input {
   width: 100%;
   background: var(--surface-1);
   border: 1px solid var(--surface-border);
@@ -511,7 +512,8 @@ body.player-expanded {
   font-family: inherit;
 }
 
-#search-input:focus {
+#search-input:focus,
+#overlay-search-input:focus {
   border-color: var(--accent-blue);
   box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
 }
