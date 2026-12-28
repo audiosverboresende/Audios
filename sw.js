@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbo-audios-static-v9";
+const CACHE_NAME = "verbo-audios-static-v10";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
